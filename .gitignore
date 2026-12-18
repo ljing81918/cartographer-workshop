@@ -1,0 +1,14 @@
+# 本地编辑器与分享缓存
+/.workbuddy/
+/.trae-html-share-packages/
+/.vscode/
+/.idea/
+node_modules/
+.env
+.env.*
+*.log
+Thumbs.db
+.DS_Store
+
+# 仅跟踪已选入文档的验收图表，忽略新的临时输出
+/.screenshots/*

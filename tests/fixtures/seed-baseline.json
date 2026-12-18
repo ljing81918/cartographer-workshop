@@ -1,0 +1,955 @@
+{
+  "grid": [
+    480,
+    300
+  ],
+  "recipe": {
+    "generatorVersion": 3,
+    "seed": 20261123,
+    "worldName": "固定种子基线",
+    "terrainType": "continents",
+    "seaLevel": 0.52,
+    "variation": 0.5,
+    "temperature": 0.5,
+    "rainfall": 0.55,
+    "cityCount": 14,
+    "biomeMode": "climate",
+    "biomeWeights": {
+      "mountain": 18,
+      "hill": 12,
+      "plateau": 8,
+      "forest": 25,
+      "grass": 30,
+      "desert": 10,
+      "swamp": 5
+    },
+    "autoRivers": true
+  },
+  "samples": [
+    {
+      "seed": 20261123,
+      "terrainType": "continents",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69424,
+      "ocean": 74512,
+      "lake": 64,
+      "biomes": {
+        "mountain": 7411,
+        "hill": 26249,
+        "plateau": 5143,
+        "forest": 21424,
+        "grass": 8090,
+        "swamp": 432,
+        "desert": 675,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.058894,
+        0.34297,
+        0.704246
+      ],
+      "slopeP50P90": [
+        0.016902,
+        0.03885
+      ],
+      "cities": 14,
+      "rivers": 81,
+      "outlets": {
+        "ocean": 32,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 46
+      },
+      "terrainAndRiversSha256": "0207a0941ef56cec162e83ff57edf03ae1f3a220a528fb6c2eea94464691c47b"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "archipelago",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69286,
+      "ocean": 74714,
+      "lake": 0,
+      "biomes": {
+        "mountain": 3925,
+        "hill": 20221,
+        "plateau": 5132,
+        "forest": 27618,
+        "grass": 11320,
+        "swamp": 401,
+        "desert": 669,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.057856,
+        0.264411,
+        0.615727
+      ],
+      "slopeP50P90": [
+        0.014944,
+        0.033999
+      ],
+      "cities": 14,
+      "rivers": 86,
+      "outlets": {
+        "ocean": 36,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 50
+      },
+      "terrainAndRiversSha256": "40cb55065cc5c106c1e74f3d8481f09d3a65ccc613ef91b528b321f703610244"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "pangaea",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 68948,
+      "ocean": 75052,
+      "lake": 0,
+      "biomes": {
+        "mountain": 17046,
+        "hill": 13798,
+        "plateau": 5107,
+        "forest": 26666,
+        "grass": 5944,
+        "swamp": 387,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.072649,
+        0.450285,
+        0.899811
+      ],
+      "slopeP50P90": [
+        0.010571,
+        0.018205
+      ],
+      "cities": 14,
+      "rivers": 79,
+      "outlets": {
+        "ocean": 47,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 32
+      },
+      "terrainAndRiversSha256": "922866b0a28a2da27385b7d4904fd8fb924733fe6990c54a19fde5271c549693"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "shattered",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69449,
+      "ocean": 74551,
+      "lake": 0,
+      "biomes": {
+        "mountain": 8519,
+        "hill": 30692,
+        "plateau": 5144,
+        "forest": 19190,
+        "grass": 5029,
+        "swamp": 136,
+        "desert": 739,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.090495,
+        0.392404,
+        0.702186
+      ],
+      "slopeP50P90": [
+        0.017851,
+        0.05049
+      ],
+      "cities": 14,
+      "rivers": 77,
+      "outlets": {
+        "ocean": 38,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 39
+      },
+      "terrainAndRiversSha256": "b1ac1d02258cfabf986614476b8afdbc825c52df328e4ccb136ad5af1011d7ab"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "inland",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 70044,
+      "ocean": 27836,
+      "lake": 46120,
+      "biomes": {
+        "mountain": 10870,
+        "hill": 26434,
+        "plateau": 5188,
+        "forest": 19494,
+        "grass": 7783,
+        "swamp": 275,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.081494,
+        0.387356,
+        0.751777
+      ],
+      "slopeP50P90": [
+        0.016384,
+        0.045527
+      ],
+      "cities": 14,
+      "rivers": 88,
+      "outlets": {
+        "ocean": 16,
+        "lake": 28,
+        "edge": 0,
+        "confluence": 44
+      },
+      "terrainAndRiversSha256": "510114c46b4b48107e7f6d7be6e29e45e00d0bf2289817f175e43af76dc745cf"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "twin",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69117,
+      "ocean": 74883,
+      "lake": 0,
+      "biomes": {
+        "mountain": 18202,
+        "hill": 18674,
+        "plateau": 5120,
+        "forest": 20377,
+        "grass": 6337,
+        "swamp": 407,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.091188,
+        0.508449,
+        0.865076
+      ],
+      "slopeP50P90": [
+        0.01364,
+        0.022522
+      ],
+      "cities": 14,
+      "rivers": 66,
+      "outlets": {
+        "ocean": 40,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 26
+      },
+      "terrainAndRiversSha256": "76fa57f98e42ea5956ddf98ff686e1454b896d9845e98bb72ae30cebc941ace7"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "fjords",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69485,
+      "ocean": 73097,
+      "lake": 1418,
+      "biomes": {
+        "mountain": 8865,
+        "hill": 30247,
+        "plateau": 5147,
+        "forest": 18586,
+        "grass": 5562,
+        "swamp": 456,
+        "desert": 622,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.071305,
+        0.377743,
+        0.718924
+      ],
+      "slopeP50P90": [
+        0.020404,
+        0.045652
+      ],
+      "cities": 14,
+      "rivers": 80,
+      "outlets": {
+        "ocean": 30,
+        "lake": 7,
+        "edge": 0,
+        "confluence": 43
+      },
+      "terrainAndRiversSha256": "d1c2ff6047d6fe69b36191beaa94c15e12ace75646bdd964f664a05d9a12e825"
+    },
+    {
+      "seed": 1,
+      "terrainType": "continents",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69317,
+      "ocean": 74533,
+      "lake": 150,
+      "biomes": {
+        "mountain": 9997,
+        "hill": 23473,
+        "plateau": 5135,
+        "forest": 17889,
+        "grass": 12469,
+        "swamp": 354,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.064607,
+        0.349776,
+        0.756882
+      ],
+      "slopeP50P90": [
+        0.016895,
+        0.041352
+      ],
+      "cities": 14,
+      "rivers": 75,
+      "outlets": {
+        "ocean": 33,
+        "lake": 2,
+        "edge": 0,
+        "confluence": 40
+      },
+      "terrainAndRiversSha256": "ffa1479183d08aef70e2f2001a7e0d99d6089c5cf1758eb1c6426db25c7cb875"
+    },
+    {
+      "seed": 1,
+      "terrainType": "archipelago",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69169,
+      "ocean": 74758,
+      "lake": 73,
+      "biomes": {
+        "mountain": 5638,
+        "hill": 12479,
+        "plateau": 5124,
+        "forest": 27381,
+        "grass": 18420,
+        "swamp": 127,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.050349,
+        0.244069,
+        0.60336
+      ],
+      "slopeP50P90": [
+        0.013124,
+        0.029564
+      ],
+      "cities": 14,
+      "rivers": 75,
+      "outlets": {
+        "ocean": 37,
+        "lake": 2,
+        "edge": 0,
+        "confluence": 36
+      },
+      "terrainAndRiversSha256": "a8e6300ae5c00bc4e341d1c4533bd03823495e9414d8ce5af82b98cb7d394a4c"
+    },
+    {
+      "seed": 1,
+      "terrainType": "pangaea",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69011,
+      "ocean": 74989,
+      "lake": 0,
+      "biomes": {
+        "mountain": 20787,
+        "hill": 18831,
+        "plateau": 5112,
+        "forest": 18650,
+        "grass": 5563,
+        "swamp": 68,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.115049,
+        0.586254,
+        0.876137
+      ],
+      "slopeP50P90": [
+        0.012538,
+        0.021144
+      ],
+      "cities": 14,
+      "rivers": 55,
+      "outlets": {
+        "ocean": 29,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 26
+      },
+      "terrainAndRiversSha256": "b06a2b50dfd8e7f06e4fd48e9aa78094b65862174cf8364ef027f5f6c0b962ee"
+    },
+    {
+      "seed": 1,
+      "terrainType": "shattered",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69204,
+      "ocean": 74111,
+      "lake": 685,
+      "biomes": {
+        "mountain": 11453,
+        "hill": 29058,
+        "plateau": 5126,
+        "forest": 17276,
+        "grass": 6058,
+        "swamp": 233,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.072339,
+        0.371357,
+        0.741562
+      ],
+      "slopeP50P90": [
+        0.017589,
+        0.062864
+      ],
+      "cities": 14,
+      "rivers": 74,
+      "outlets": {
+        "ocean": 30,
+        "lake": 6,
+        "edge": 0,
+        "confluence": 38
+      },
+      "terrainAndRiversSha256": "ef977b5c20d510704f71d7979c15b0af38aa08e7d3902fd0403bb0e63eca4a87"
+    },
+    {
+      "seed": 1,
+      "terrainType": "inland",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69947,
+      "ocean": 26238,
+      "lake": 47815,
+      "biomes": {
+        "mountain": 11788,
+        "hill": 27994,
+        "plateau": 5181,
+        "forest": 18779,
+        "grass": 5558,
+        "swamp": 647,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.076276,
+        0.431196,
+        0.762745
+      ],
+      "slopeP50P90": [
+        0.014876,
+        0.046784
+      ],
+      "cities": 14,
+      "rivers": 70,
+      "outlets": {
+        "ocean": 11,
+        "lake": 31,
+        "edge": 0,
+        "confluence": 28
+      },
+      "terrainAndRiversSha256": "91f20a1638b5f6b543ee28e20b00ff7ade9661876892e12c588ed8174507a851"
+    },
+    {
+      "seed": 1,
+      "terrainType": "twin",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69065,
+      "ocean": 74935,
+      "lake": 0,
+      "biomes": {
+        "mountain": 15652,
+        "hill": 18553,
+        "plateau": 5116,
+        "forest": 17952,
+        "grass": 11224,
+        "swamp": 56,
+        "desert": 512,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.075792,
+        0.460185,
+        0.820297
+      ],
+      "slopeP50P90": [
+        0.013918,
+        0.022437
+      ],
+      "cities": 14,
+      "rivers": 51,
+      "outlets": {
+        "ocean": 35,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 16
+      },
+      "terrainAndRiversSha256": "768caf6e6a21ae179c35444dc11c5eb88e5a44e4463a42868e324e24f4313cf8"
+    },
+    {
+      "seed": 1,
+      "terrainType": "fjords",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69317,
+      "ocean": 74630,
+      "lake": 53,
+      "biomes": {
+        "mountain": 9508,
+        "hill": 24024,
+        "plateau": 5135,
+        "forest": 16669,
+        "grass": 13594,
+        "swamp": 387,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.068912,
+        0.33951,
+        0.739321
+      ],
+      "slopeP50P90": [
+        0.018065,
+        0.044112
+      ],
+      "cities": 14,
+      "rivers": 84,
+      "outlets": {
+        "ocean": 36,
+        "lake": 2,
+        "edge": 0,
+        "confluence": 46
+      },
+      "terrainAndRiversSha256": "027a35a9bc7e3f1d808fc2aa7c55fad5dd91c415ff842dd1d1513cd1a3c7f2b2"
+    },
+    {
+      "seed": 42,
+      "terrainType": "continents",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 68950,
+      "ocean": 74984,
+      "lake": 66,
+      "biomes": {
+        "mountain": 8956,
+        "hill": 11525,
+        "plateau": 5107,
+        "forest": 22863,
+        "grass": 20499,
+        "swamp": 0,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.03639,
+        0.196751,
+        0.747269
+      ],
+      "slopeP50P90": [
+        0.011775,
+        0.031247
+      ],
+      "cities": 14,
+      "rivers": 71,
+      "outlets": {
+        "ocean": 27,
+        "lake": 2,
+        "edge": 0,
+        "confluence": 42
+      },
+      "terrainAndRiversSha256": "6714b7b36a561a6b98f2e384f94ab6b933e6027eecfc0ec91ac0d3a5644e284e"
+    },
+    {
+      "seed": 42,
+      "terrainType": "archipelago",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69073,
+      "ocean": 74631,
+      "lake": 296,
+      "biomes": {
+        "mountain": 6330,
+        "hill": 11329,
+        "plateau": 5117,
+        "forest": 26176,
+        "grass": 19412,
+        "swamp": 0,
+        "desert": 709,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.035833,
+        0.206122,
+        0.670762
+      ],
+      "slopeP50P90": [
+        0.011665,
+        0.02956
+      ],
+      "cities": 14,
+      "rivers": 60,
+      "outlets": {
+        "ocean": 27,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 30
+      },
+      "terrainAndRiversSha256": "958a612005af774f8bca947f665e06043bd5c11c3431133603da028d7e3f8158"
+    },
+    {
+      "seed": 42,
+      "terrainType": "pangaea",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69034,
+      "ocean": 74966,
+      "lake": 0,
+      "biomes": {
+        "mountain": 21833,
+        "hill": 16289,
+        "plateau": 5114,
+        "forest": 13530,
+        "grass": 12268,
+        "swamp": 0,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.109723,
+        0.55447,
+        0.89174
+      ],
+      "slopeP50P90": [
+        0.011437,
+        0.020174
+      ],
+      "cities": 14,
+      "rivers": 55,
+      "outlets": {
+        "ocean": 37,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 18
+      },
+      "terrainAndRiversSha256": "d9f94c789a855dd7f32352ef804b80f7258f620de576b4fdcac8ec6a4a13a10b"
+    },
+    {
+      "seed": 42,
+      "terrainType": "shattered",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 68973,
+      "ocean": 74895,
+      "lake": 132,
+      "biomes": {
+        "mountain": 6542,
+        "hill": 18151,
+        "plateau": 5109,
+        "forest": 19590,
+        "grass": 19335,
+        "swamp": 0,
+        "desert": 246,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.047223,
+        0.226093,
+        0.617537
+      ],
+      "slopeP50P90": [
+        0.015481,
+        0.052693
+      ],
+      "cities": 14,
+      "rivers": 63,
+      "outlets": {
+        "ocean": 29,
+        "lake": 4,
+        "edge": 0,
+        "confluence": 30
+      },
+      "terrainAndRiversSha256": "2d2ca2df86ddd4af4aaba6c22fb91cbb1fb274f07428d8fd4c21c225a113b0cd"
+    },
+    {
+      "seed": 42,
+      "terrainType": "inland",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69881,
+      "ocean": 25019,
+      "lake": 49100,
+      "biomes": {
+        "mountain": 14799,
+        "hill": 26612,
+        "plateau": 5176,
+        "forest": 10287,
+        "grass": 12567,
+        "swamp": 1,
+        "desert": 439,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.102986,
+        0.436562,
+        0.820598
+      ],
+      "slopeP50P90": [
+        0.014488,
+        0.051846
+      ],
+      "cities": 14,
+      "rivers": 50,
+      "outlets": {
+        "ocean": 9,
+        "lake": 21,
+        "edge": 0,
+        "confluence": 20
+      },
+      "terrainAndRiversSha256": "5e0d33fcfc1711c1913213c84d1dc54e19d3f1548193b05bd4ef1fa7c5e55402"
+    },
+    {
+      "seed": 42,
+      "terrainType": "twin",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69111,
+      "ocean": 74889,
+      "lake": 0,
+      "biomes": {
+        "mountain": 17365,
+        "hill": 18980,
+        "plateau": 5119,
+        "forest": 15613,
+        "grass": 11594,
+        "swamp": 0,
+        "desert": 440,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.086581,
+        0.505312,
+        0.863393
+      ],
+      "slopeP50P90": [
+        0.014381,
+        0.022508
+      ],
+      "cities": 14,
+      "rivers": 47,
+      "outlets": {
+        "ocean": 33,
+        "lake": 0,
+        "edge": 0,
+        "confluence": 14
+      },
+      "terrainAndRiversSha256": "43999c2b98816610a0ed331dc8f285a06043379a5445078280edbeb4b11669a6"
+    },
+    {
+      "seed": 42,
+      "terrainType": "fjords",
+      "variation": 0.5,
+      "rainfall": 0.55,
+      "land": 69080,
+      "ocean": 72863,
+      "lake": 2057,
+      "biomes": {
+        "mountain": 9419,
+        "hill": 16057,
+        "plateau": 5117,
+        "forest": 19712,
+        "grass": 18775,
+        "swamp": 0,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.041226,
+        0.241642,
+        0.755207
+      ],
+      "slopeP50P90": [
+        0.014909,
+        0.037196
+      ],
+      "cities": 14,
+      "rivers": 66,
+      "outlets": {
+        "ocean": 22,
+        "lake": 6,
+        "edge": 0,
+        "confluence": 38
+      },
+      "terrainAndRiversSha256": "085609a9f0720e0e6e4a91a11387c1e062dfe5e26f2ad47f02d32a11565d0466"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "continents",
+      "variation": 0,
+      "rainfall": 0.55,
+      "land": 69424,
+      "ocean": 74512,
+      "lake": 64,
+      "biomes": {
+        "mountain": 195,
+        "hill": 6329,
+        "plateau": 5143,
+        "forest": 41070,
+        "grass": 15077,
+        "swamp": 767,
+        "desert": 843,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.032392,
+        0.188633,
+        0.387335
+      ],
+      "slopeP50P90": [
+        0.009296,
+        0.021367
+      ],
+      "cities": 14,
+      "rivers": 85,
+      "outlets": {
+        "ocean": 34,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 48
+      },
+      "terrainAndRiversSha256": "c91d04f192d6f2441894558e2602350b4f7971961a5ea873b6e584c9870da65c"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "continents",
+      "variation": 1,
+      "rainfall": 0.55,
+      "land": 69424,
+      "ocean": 74512,
+      "lake": 64,
+      "biomes": {
+        "mountain": 11963,
+        "hill": 19570,
+        "plateau": 5143,
+        "forest": 23294,
+        "grass": 7995,
+        "swamp": 721,
+        "desert": 738,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.009997,
+        0.272199,
+        0.789328
+      ],
+      "slopeP50P90": [
+        0.01698,
+        0.045156
+      ],
+      "cities": 14,
+      "rivers": 81,
+      "outlets": {
+        "ocean": 32,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 46
+      },
+      "terrainAndRiversSha256": "f8ef8d59812c200d3528e08e3ecd3939b27fcf7b23e4eae886d208533027cf12"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "continents",
+      "variation": 0.5,
+      "rainfall": 0.35,
+      "land": 69424,
+      "ocean": 74512,
+      "lake": 64,
+      "biomes": {
+        "mountain": 7411,
+        "hill": 26249,
+        "plateau": 5143,
+        "forest": 7302,
+        "grass": 17146,
+        "swamp": 0,
+        "desert": 6173,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.058894,
+        0.34297,
+        0.704246
+      ],
+      "slopeP50P90": [
+        0.016902,
+        0.03885
+      ],
+      "cities": 14,
+      "rivers": 43,
+      "outlets": {
+        "ocean": 22,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 18
+      },
+      "terrainAndRiversSha256": "d90d904a0b3dff276c713ea177a68aa3f5ed871e1b9bc1f3d77e61e99f611901"
+    },
+    {
+      "seed": 20261123,
+      "terrainType": "continents",
+      "variation": 0.5,
+      "rainfall": 0.65,
+      "land": 69424,
+      "ocean": 74512,
+      "lake": 64,
+      "biomes": {
+        "mountain": 7411,
+        "hill": 26249,
+        "plateau": 5143,
+        "forest": 21820,
+        "grass": 3453,
+        "swamp": 5348,
+        "desert": 0,
+        "unassigned": 0
+      },
+      "elevationP10P50P90": [
+        0.058894,
+        0.34297,
+        0.704246
+      ],
+      "slopeP50P90": [
+        0.016902,
+        0.03885
+      ],
+      "cities": 14,
+      "rivers": 92,
+      "outlets": {
+        "ocean": 37,
+        "lake": 3,
+        "edge": 0,
+        "confluence": 52
+      },
+      "terrainAndRiversSha256": "eb5e26d64ecd9d856b7765124447bcaa9bd3c78c061a9e06fa2a6c4e31578f8b"
+    }
+  ]
+}

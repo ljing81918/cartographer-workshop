@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>制图师工坊 · 奇幻世界地图生成器</title>
+<meta name="description" content="用程序化地形绘制属于你的奇幻世界：大陆、山脉、森林、河流与城邦，一键生成复古羊皮纸舆图。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231b1712'/%3E%3Cpath d='M16 5l2.6 7.6H27l-6.8 4.9 2.6 8L16 20.5 9.2 25.5l2.6-8L5 12.6h8.4z' fill='%23c9a86a'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+<script>
+  /* 首屏前先落主题属性：默认浅色，只有明确选过深色才回到深色（即使存储不可用也保持浅色） */
+  document.documentElement.dataset.uiTheme = 'light';
+  try {
+    if (localStorage.getItem('cartographer.ui-theme') === 'dark') delete document.documentElement.dataset.uiTheme;
+  } catch (error) { /* 隐私模式下 localStorage 可能不可用，忽略即可 */ }
+</script>
+</head>
+<body>
+<div class="app" id="workbench">
+  <aside class="panel" id="workbenchPanel">
+    <header class="brand">
+      <span class="brand-glyph" aria-hidden="true">✦</span>
+      <div>
+        <h1>制图师工坊</h1>
+        <p>CARTOGRAPHER'S ATELIER</p>
+      </div>
+      <button id="themeBtn" class="icon-btn tiny theme-btn" type="button" title="切换到深色界面" aria-label="切换到深色界面" aria-pressed="true">☾</button>
+      <button id="helpBtn" class="icon-btn tiny help-btn" type="button" title="查看新手引导" aria-label="查看新手引导">?</button>
+    </header>
+
+    <nav class="panel-tabs" id="panelTabs" role="tablist" aria-label="面板分区">
+      <button type="button" class="tab active" id="tabGenerate" data-view="generate" role="tab" aria-selected="true" aria-controls="viewGenerate">生成</button>
+      <button type="button" class="tab" id="tabEdit" data-view="edit" role="tab" aria-selected="false" aria-controls="viewEdit" tabindex="-1">编辑</button>
+      <button type="button" class="tab" id="tabDisplay" data-view="display" role="tab" aria-selected="false" aria-controls="viewDisplay" tabindex="-1">显示</button>
+      <button type="button" class="tab" id="tabArchive" data-view="archive" role="tab" aria-selected="false" aria-controls="viewArchive" tabindex="-1">存档</button>
+    </nav>
+
+    <div class="panel-scroll">
+      <section class="panel-view active" id="viewGenerate" data-view="generate" role="tabpanel" aria-labelledby="tabGenerate">
+        <section class="group">
+          <div class="group-title">模板</div>
+          <div class="template-strip" id="templateGrid" role="group" aria-label="模板"></div>
+          <p class="hint-line" id="templateHint">取消换种子可沿用当前种子。</p>
+          <label class="switch-row">
+            <span>应用模板时换种子</span>
+            <input type="checkbox" id="templateNewSeed" checked />
+            <i class="switch" aria-hidden="true"></i>
+          </label>
+        </section>
+        <section class="group">
+          <div class="group-title">世界设定</div>
+          <label class="field row">
+            <span>世界名称</span>
+            <div class="inline">
+              <input id="worldName" type="text" maxlength="26" spellcheck="false" autocomplete="off" value="Aetheria" />
+              <button id="rerollName" class="icon-btn" type="button" title="随机名称" aria-label="随机名称">⟳</button>
+            </div>
+          </label>
+          <label class="field row">
+            <span>世界种子</span>
+            <div class="inline">
+              <input id="seedInput" type="text" maxlength="12" spellcheck="false" autocomplete="off" />
+              <button id="rerollSeed" class="icon-btn" type="button" title="随机种子" aria-label="随机种子">⟳</button>
+              <button id="copyLink" class="icon-btn wide" type="button" title="复制当前地图的生成配方或分享链接">分享</button>
+            </div>
+          </label>
+          <button id="importRecipeBtn" class="btn subtle small full" type="button">导入生成配方</button>
+          <label class="field row">
+            <span>大陆形态</span>
+            <select id="terrainType">
+              <option value="continents" selected>大陆与海洋</option>
+              <option value="archipelago">群岛之海</option>
+              <option value="pangaea">单一巨陆</option>
+              <option value="shattered">破碎海岸</option>
+              <option value="inland">中央内海</option>
+              <option value="twin">双子大陆</option>
+              <option value="fjords">峡湾海岸</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>世界范围</span>
+            <div class="segmented three" id="canvasSeg" role="group" aria-label="世界范围">
+              <button type="button" data-canvas="small" class="active">小</button>
+              <button type="button" data-canvas="medium">中</button>
+              <button type="button" data-canvas="large">大</button>
+            </div>
+            <p class="hint-line" id="canvasHint">大洋洲／欧洲量级 · 东西约 5600 km</p>
+            <p class="hint-line">扩大世界范围会生成更多山系与地貌区域。</p>
+          </div>
+          <label class="switch-row" data-tip="默认不自动生成河流；开启后按高程与湿度自动布置，可在编辑面板重算或删除。">
+            <span>生成时布置河流</span>
+            <input type="checkbox" id="toggleAutoRivers" checked />
+            <i class="switch" aria-hidden="true"></i>
+          </label>
+        </section>
+
+        <section class="group last">
+          <div class="group-title">地理参数</div>
+          <div class="slider-row">
+            <span class="slider-label"><label for="seaSlider">陆地比例</label><button type="button" class="tip-btn" data-tip="下一次重绘的目标陆地比例。群岛、内海和大陆之间需要保留水道，比例过高时会下调。应用前可查看候选地图的实际比例。">?</button></span>
+            <input id="seaSlider" type="range" min="22" max="75" value="48" />
+            <em id="seaVal">48%</em>
+          </div>
+          <p class="hint-line" id="landRangeHint" aria-live="polite"></p>
+          <div class="slider-row">
+            <span class="slider-label"><label for="varSlider">地势对比</label><button type="button" class="tip-btn" data-tip="改变高程曲线的对比度：调高高地更突出、低地更平缓；调低则整体趋于均一。它不控制山脉数量，山脉由气候与地貌分布决定。影响下一次生成。">?</button></span>
+            <input id="varSlider" type="range" min="0" max="100" value="50" />
+            <em id="varVal">50%</em>
+          </div>
+          <label class="field row">
+            <span>气候带</span>
+            <select id="climateBelt">
+              <option value="temperate" selected>随世界范围（默认）</option>
+              <option value="full">全带</option>
+              <option value="tropical">热带</option>
+              <option value="polar">寒带</option>
+            </select>
+          </label>
+          <div class="slider-row">
+            <span class="slider-label"><label for="tempSlider">冷暖偏移</label><button type="button" class="tip-btn" data-tip="整体平移气温。默认按世界的南北跨度形成冷暖分带，也可在上方选择全带、热带或寒带。影响下一次生成。">?</button></span>
+            <input id="tempSlider" type="range" min="0" max="100" value="50" />
+            <em id="tempVal">50%</em>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label"><label for="rainSlider">降水湿度</label><button type="button" class="tip-btn" data-tip="按气候分布时，降水改变森林、草原、荒漠与沼泽的覆盖；教学模式下，降水影响地貌的适生位置与沼泽容量。影响下一次生成。">?</button></span>
+            <input id="rainSlider" type="range" min="0" max="100" value="55" />
+            <em id="rainVal">55%</em>
+          </div>
+
+          <label class="field row">
+            <span>地貌分布</span>
+            <select id="biomeMode">
+              <option value="climate" selected>按气候分布</option>
+              <option value="ratio">教学模式（按目标比例）</option>
+            </select>
+          </label>
+          <p class="hint-line" id="biomeModeHint">高程和坡度决定山地，温度及降水决定植被。</p>
+          <details id="biomeWeightsDetails" class="weight-details" hidden>
+            <summary>教学目标比例（可选，默认收起）</summary>
+            <div class="weight-grid">
+              <label class="weight-item"><span>山脉<em id="wMountainVal">18</em><b class="weight-pct" id="wMountainPct">17%</b></span><input id="wMountain" type="range" min="0" max="60" value="18" /></label>
+              <label class="weight-item"><span>丘陵<em id="wHillVal">12</em><b class="weight-pct" id="wHillPct">11%</b></span><input id="wHill" type="range" min="0" max="60" value="12" /></label>
+              <label class="weight-item"><span>森林<em id="wForestVal">25</em><b class="weight-pct" id="wForestPct">23%</b></span><input id="wForest" type="range" min="0" max="60" value="25" /></label>
+              <label class="weight-item"><span>草原<em id="wGrassVal">30</em><b class="weight-pct" id="wGrassPct">28%</b></span><input id="wGrass" type="range" min="0" max="60" value="30" /></label>
+              <label class="weight-item"><span>荒漠<em id="wDesertVal">10</em><b class="weight-pct" id="wDesertPct">9%</b></span><input id="wDesert" type="range" min="0" max="60" value="10" /></label>
+              <label class="weight-item"><span>沼泽<em id="wSwampVal">5</em><b class="weight-pct" id="wSwampPct">5%</b></span><input id="wSwamp" type="range" min="0" max="60" value="5" /></label>
+              <label class="weight-item wide"><span>高原<em id="wPlateauVal">8</em><b class="weight-pct" id="wPlateauPct">7%</b></span><input id="wPlateau" type="range" min="0" max="60" value="8" /></label>
+            </div>
+          </details>
+          <p class="hint-line" id="biomeResult" hidden></p>
+        </section>
+
+      </section>
+
+      <section class="panel-view" id="viewDisplay" data-view="display" role="tabpanel" aria-labelledby="tabDisplay" hidden>
+        <section class="group">
+          <div class="group-title">地图体检</div>
+          <button id="healthRun" class="btn subtle small full" type="button">运行检查</button>
+          <p class="hint-line" id="healthSummary">检查城址、道路、河流、标注与导出设置。</p>
+          <div class="health-list" id="healthList"></div>
+        </section>
+        <section class="group">
+          <div class="group-title">地图样式</div>
+          <div class="segmented" id="styleSeg" role="group" aria-label="地图样式">
+            <button type="button" data-style="parchment" class="active">羊皮纸</button>
+            <button type="button" data-style="ink">墨线</button>
+            <button type="button" data-style="night">暗夜</button>
+            <button type="button" data-style="qinglu">青绿</button>
+            <button type="button" data-style="woodcut">木刻</button>
+            <button type="button" data-style="atlas">图册</button>
+            <button type="button" data-style="clay">白模</button>
+          </div>
+          <div class="sub-head">标注符号方案</div>
+          <select id="markerSchemeSelect" class="scheme-select" aria-label="标注符号方案">
+            <option value="atlas" selected>图集符号</option>
+            <option value="a">手绘地物</option>
+            <option value="b">英雄无敌</option>
+            <option value="c">魔兽世界</option>
+            <option value="d">暗黑破坏神</option>
+            <option value="e">指环王</option>
+          </select>
+
+          <details class="shading-details" id="biomeShadingPanel">
+            <summary>地貌底色<em id="biomeShadingSummary">层次 45 · 斑驳 38 · 纹理 35</em></summary>
+            <div class="field slider compact">
+              <div class="field-head">
+                <label for="shadingRamp">海拔层次</label>
+                <button type="button" class="tip-btn" data-tip="同一种地貌内部，低处偏冷偏暗、高处偏暖偏亮。归零回到旧版平涂。">?</button>
+                <em id="shadingRampVal">45</em>
+              </div>
+              <input id="shadingRamp" type="range" min="0" max="100" value="45" />
+            </div>
+            <div class="field slider compact">
+              <div class="field-head">
+                <label for="shadingPatch">斑驳</label>
+                <button type="button" class="tip-btn" data-tip="用两个尺度的平滑噪声打散同类地貌的大色块，让色面有呼吸感。建议不超过 55。">?</button>
+                <em id="shadingPatchVal">38</em>
+              </div>
+              <input id="shadingPatch" type="range" min="0" max="100" value="38" />
+            </div>
+            <div class="field slider compact">
+              <div class="field-head">
+                <label for="shadingTexture">纹理</label>
+                <button type="button" class="tip-btn" data-tip="按地貌叠加定向笔触：草簇、树冠、沙纹、岩纹、水纹。缩略图与低分辨率下会自动减淡。">?</button>
+                <em id="shadingTextureVal">35</em>
+              </div>
+              <input id="shadingTexture" type="range" min="0" max="100" value="35" />
+            </div>
+            <div class="sub-head">色族</div>
+            <div class="segmented family-seg" id="surfaceFamilySeg" role="group" aria-label="地貌色族">
+              <button type="button" data-family="natural" class="active">自然</button>
+              <button type="button" data-family="vintage">复古</button>
+              <button type="button" data-family="muted">低饱和</button>
+            </div>
+            <p class="hint-line" id="surfaceFamilyHint">只替换陆地底色，纸纹、墨色、水系与符号保持主题原样。</p>
+            <details class="tone-details" id="surfaceTonePanel">
+              <summary>逐地貌色板<em id="surfaceToneSummary">未自定义</em></summary>
+              <div class="tone-list" id="surfaceToneList"></div>
+              <button type="button" class="btn subtle small full" id="surfaceToneResetAll">全部还原</button>
+              <p class="hint-line">大地类只有 7 种（右键「改变地貌」改的就是它），按温度与降水细分成这 15 种色调；右侧为本图格数，「—」表示本图未出现。</p>
+              <p class="hint-line">每行是低处 / 原色 / 高处三段，改动只作用于渲染；带金点的行表示已自定义。</p>
+            </details>
+            <button type="button" class="btn subtle small full" id="shadingReset">恢复推荐强度</button>
+            <p class="hint-line">只影响渲染，不改地貌分类与面积统计；三项归零即回到旧版平涂。</p>
+          </details>
+        </section>
+
+        <section class="group">
+          <div class="group-title">图层与叠加</div>
+          <label class="field row">
+            <span>图层预设</span>
+            <select id="layerPreset">
+              <option value="custom" selected>自定义</option>
+              <option value="edit">编辑（全开）</option>
+              <option value="publication">出版</option>
+              <option value="analysis">分析（高程）</option>
+              <option value="player">玩家版</option>
+            </select>
+          </label>
+          <p class="hint-line" id="layerPresetHint">预设只改变显示与导出图层，不改动地形。</p>
+
+          <div class="layer-block">
+            <div class="layer-block-title"><span>地图对象</span></div>
+            <div class="switch-grid">
+              <label class="switch-row" data-tip="城邦、地标与地貌的名称标注">
+                <span>名称</span>
+                <input type="checkbox" id="toggleLabels" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="城邦符号与首府/城市/村镇分级">
+                <span>城邦</span>
+                <input type="checkbox" id="toggleCities" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="自动河网与手绘河流">
+                <span>河流</span>
+                <input type="checkbox" id="toggleRivers" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="道路、桥渡与商路">
+                <span>道路</span>
+                <input type="checkbox" id="toggleRoads" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="行政区填充与边界线">
+                <span>行政区</span>
+                <input type="checkbox" id="toggleDistricts" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="地点的补充说明文字">
+                <span>地点说明</span>
+                <input type="checkbox" id="togglePlaceNotes" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="山脉、森林、沙丘、芦苇等地貌符号">
+                <span>地貌符号</span>
+                <input type="checkbox" id="toggleFeatures" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="地标图标与名称">
+                <span>地标</span>
+                <input type="checkbox" id="toggleMarkers" checked />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+            </div>
+          </div>
+
+          <div class="layer-block">
+            <div class="layer-block-title"><span>图面附件</span></div>
+            <div class="switch-grid">
+              <label class="switch-row" data-tip="图例框与地貌色标">
+                <span>图例</span>
+                <input type="checkbox" id="toggleLegend" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="经纬网与坐标刻度">
+                <span>坐标网格</span>
+                <input type="checkbox" id="toggleGrid" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="罗盘玫瑰">
+                <span>罗盘</span>
+                <input type="checkbox" id="toggleCompass" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="比例尺与距离标注">
+                <span>比例尺</span>
+                <input type="checkbox" id="toggleScale" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+              <label class="switch-row" data-tip="地貌区域之间的分界描边（编辑辅助）">
+                <span>地貌边界</span>
+                <input type="checkbox" id="toggleRegions" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+            </div>
+          </div>
+
+          <div class="layer-block">
+            <div class="layer-block-title"><span>分析叠加</span></div>
+            <div class="segmented three" id="analysisSeg" role="group" aria-label="分析图层">
+              <button type="button" data-layer="none" class="active">关闭</button>
+              <button type="button" data-layer="elevation">高程</button>
+              <button type="button" data-layer="moisture">湿度</button>
+            </div>
+            <div class="field slider compact">
+              <div class="field-head">
+                <label for="analysisOpacity">叠加透明度</label>
+                <button type="button" class="tip-btn" data-tip="调整高程/湿度分析图层的叠加透明度；数值越高，颜色越明显。">?</button>
+                <em id="analysisOpacityVal">60%</em>
+              </div>
+              <input id="analysisOpacity" type="range" min="30" max="90" value="60" />
+            </div>
+            <p class="hint-line">高程显示分层设色与等高线；湿度显示干湿色带。海面保持原色，便于和成图对照。</p>
+          </div>
+
+          <details class="workbench-details">
+            <summary>图层的选取与锁定</summary>
+            <div id="layerPolicies"></div>
+          </details>
+        </section>
+
+        <section class="group" id="referenceControls" hidden>
+          <div class="group-title">参考图</div>
+          <label class="switch-row"><span>显示参考图</span><input type="checkbox" id="toggleReference" checked /><i class="switch" aria-hidden="true"></i></label>
+          <label class="switch-row"><span>锁定参考图</span><input type="checkbox" id="referenceLock" /><i class="switch" aria-hidden="true"></i></label>
+          <div class="compact-fields">
+            <label class="field"><span>东向偏移</span><input type="number" id="referenceX" min="-3200" max="3200" step="1" /></label>
+            <label class="field"><span>南向偏移</span><input type="number" id="referenceY" min="-2000" max="2000" step="1" /></label>
+            <label class="field"><span>缩放（%）</span><input type="number" id="referenceScale" min="5" max="500" step="1" /></label>
+            <label class="field"><span>透明度（%）</span><input type="number" id="referenceOpacity" min="5" max="100" step="1" /></label>
+          </div>
+          <div class="inline">
+            <button id="applyReference" class="btn subtle small grow" type="button">应用位置与透明度</button>
+            <button id="removeReference" class="btn subtle small" type="button">移除</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <div class="group-title">地图尺度</div>
+          <label class="field row">
+            <span>东西宽度（公里）</span>
+            <input id="mapWidthKm" inputmode="decimal" type="text" placeholder="留空使用相对尺度" />
+          </label>
+          <label class="field row">
+            <span>满刻度高程（米）</span>
+            <input id="mapElevationM" inputmode="decimal" type="text" placeholder="留空显示高程百分比" />
+          </label>
+          <label class="field row">
+            <span>满刻度水深（米）</span>
+            <input id="mapDepthM" inputmode="decimal" type="text" placeholder="留空显示水深百分比" />
+          </label>
+          <button id="applyMapScale" class="btn subtle small full" type="button">应用地图尺度</button>
+          <p class="hint-line">平面坐标从地图左上角向东、向南计算。地图横纵比例用于推算南北范围。</p>
+        </section>
+
+        <section class="group last">
+          <div class="group-title">地图信息</div>
+          <p class="hint-line meta-line" id="meta">准备绘制…</p>
+          <details class="workbench-details">
+            <summary>地图统计</summary>
+            <div class="stat-strip" id="statStrip">
+              <div class="stat" title="各占全图的比例，湖泊单独统计"><span>陆地 / 海洋</span><b id="statOceanLand">—</b></div>
+              <div class="stat" title="占全图的比例"><span>湖泊</span><b id="statLakes">—</b></div>
+              <div class="stat" title="占陆地面积"><span>山脉</span><b id="statMountain">—</b></div>
+              <div class="stat" title="占陆地面积"><span>丘陵</span><b id="statHill">—</b></div>
+              <div class="stat" title="占陆地面积"><span>高原</span><b id="statPlateau">—</b></div>
+              <div class="stat" title="占陆地面积"><span>森林</span><b id="statForest">—</b></div>
+              <div class="stat" title="占陆地面积"><span>草原</span><b id="statGrass">—</b></div>
+              <div class="stat" title="占陆地面积"><span>沼泽</span><b id="statSwamp">—</b></div>
+              <div class="stat" title="占陆地面积"><span>荒漠</span><b id="statDesert">—</b></div>
+              <div class="stat"><span>河段</span><b id="statRivers">—</b></div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section class="panel-view" id="viewEdit" data-view="edit" role="tabpanel" aria-labelledby="tabEdit" hidden>
+        <section class="group">
+          <div class="group-title">绘制工具</div>
+          <div class="tool-sections" id="toolGrid" role="group" aria-label="编辑工具">
+            <div class="tool-section">
+              <div class="tool-section-title">选择与调整</div>
+              <div class="tool-grid">
+                <button type="button" data-tool="select" class="active">选择</button>
+                <button type="button" data-tool="region">区域笔</button>
+                <button type="button" data-tool="flatten">压平笔</button>
+                <button type="button" data-tool="smooth">平滑笔</button>
+                <button type="button" data-tool="dense">稠密笔</button>
+                <button type="button" data-tool="sparse">稀疏笔</button>
+              </div>
+            </div>
+            <div class="tool-section">
+              <div class="tool-section-title">地形塑形</div>
+              <div class="tool-grid">
+                <button type="button" data-tool="land">陆地笔</button>
+                <button type="button" data-tool="water">水域笔</button>
+                <button type="button" data-tool="island">岛屿笔</button>
+                <button type="button" data-tool="lake">湖泊笔</button>
+                <button type="button" data-tool="river">河流笔</button>
+                <button type="button" data-tool="road">道路笔</button>
+              </div>
+            </div>
+            <div class="tool-section">
+              <div class="tool-section-title">地貌与植被</div>
+              <div class="tool-grid">
+                <button type="button" data-tool="raise">山脉笔</button>
+                <button type="button" data-tool="hill">丘陵笔</button>
+                <button type="button" data-tool="plateau">高原笔</button>
+                <button type="button" data-tool="forest">森林笔</button>
+                <button type="button" data-tool="grass">草原笔</button>
+                <button type="button" data-tool="desert">荒漠笔</button>
+                <button type="button" data-tool="swamp">沼泽笔</button>
+              </div>
+            </div>
+            <div class="tool-section">
+              <div class="tool-section-title">城邦与标注</div>
+              <div class="tool-grid">
+                <button type="button" data-tool="city">城邦</button>
+                <button type="button" data-tool="marker">标注</button>
+                <button type="button" data-tool="district">行政边界</button>
+                <button type="button" data-tool="submap">区域选区</button>
+              </div>
+            </div>
+            <div class="tool-section">
+              <div class="tool-section-title">测量</div>
+              <div class="tool-grid">
+                <button type="button" data-tool="profile">剖面尺</button>
+                <button type="button" data-tool="patch">局部重算</button>
+              </div>
+            </div>
+          </div>
+          <div id="brushFields">
+            <label class="field slider">
+              <span>笔刷大小<em id="brushVal">34</em></span>
+              <input id="brushSlider" type="range" min="12" max="72" value="34" />
+            </label>
+            <label class="field slider">
+              <span>笔刷强度<em id="brushStrengthVal">100%</em></span>
+              <input id="brushStrength" type="range" min="20" max="200" value="100" />
+            </label>
+            <label class="field slider">
+              <span>笔刷硬度<em id="brushHardnessVal">50%</em></span>
+              <input id="brushHardness" type="range" min="0" max="100" value="50" />
+            </label>
+          </div>
+        </section>
+
+        <section class="group">
+          <details class="workbench-details" id="objectBrowser">
+            <summary>查找地图对象</summary>
+            <div class="object-search">
+              <input id="objectQuery" type="search" aria-label="搜索名称、标签或笔记" placeholder="搜索名称、标签或笔记" />
+              <select id="objectKind" aria-label="对象类别">
+                <option value="all">全部</option>
+                <option value="city">城邦</option>
+                <option value="marker">地标</option>
+                <option value="river">河流</option>
+                <option value="road">道路</option>
+                <option value="district">行政区</option>
+                <option value="region">命名区域</option>
+              </select>
+            </div>
+            <div id="objectList" class="object-list"></div>
+            <button id="moreObjectsBtn" class="btn subtle small full" type="button" hidden>显示更多</button>
+          </details>
+        </section>
+
+        <section class="group">
+          <div class="group-title">命名风格</div>
+          <label class="field row">
+            <span>风格</span>
+            <select id="nameStyle">
+              <option value="classic" selected>中式古典</option>
+              <option value="xianxia">仙侠</option>
+              <option value="western">西幻</option>
+              <option value="norse">北欧</option>
+              <option value="japanese">日式</option>
+              <option value="eldritch">克苏鲁</option>
+            </select>
+          </label>
+          <button id="renameBtn" class="btn subtle small full" type="button">按风格重命名城邦与地标</button>
+          <p class="hint-line" id="renameHint">批量替换现有名称，可用 Ctrl+Z 撤销。</p>
+        </section>
+
+        <section class="group last">
+          <div class="group-title">对象操作</div>
+          <div class="selection-card" id="selectionCard" hidden>
+            <div class="sel-head">
+              <span id="selType">城邦</span>
+              <div class="sel-head-actions">
+                <button id="selDelete" class="sel-del" type="button" title="删除选中对象">删除</button>
+                <button id="selClose" class="icon-btn tiny sel-close" type="button" aria-label="取消选择">×</button>
+              </div>
+            </div>
+            <div class="inline sel-name-row">
+              <input id="selName" type="text" maxlength="24" spellcheck="false" autocomplete="off" placeholder="名称（可留空）" />
+              <button id="selRerollName" class="icon-btn sel-reroll" type="button" title="随机名称" aria-label="随机名称" hidden>⟳</button>
+            </div>
+            <p class="sel-detail" id="cityDetail" hidden></p>
+            <button id="relocateCityBtn" class="btn subtle small full" type="button" hidden>迁移到附近陆地</button>
+            <div class="sel-controls">
+              <select id="selTier" hidden>
+                <option value="2">首府</option>
+                <option value="1">城市</option>
+                <option value="0">村镇</option>
+              </select>
+              <label class="switch-row compact" id="cityLockRow" hidden>
+                <span>锁定对象</span>
+                <input type="checkbox" id="cityLock" />
+                <i class="switch" aria-hidden="true"></i>
+              </label>
+            </div>
+            <div class="inline object-actions" id="objectActions" hidden>
+              <button id="selVisibility" class="btn subtle small grow" type="button">隐藏对象</button>
+              <button id="selMoveBtn" class="btn subtle small grow" type="button" hidden>点选新位置</button>
+            </div>
+            <div id="placeFields" class="object-fields" hidden>
+              <label class="field"><span>地点笔记</span><textarea id="placeNote" maxlength="2000" rows="3"></textarea></label>
+              <label class="field"><span>标签（以逗号分隔）</span><input id="placeTags" type="text" maxlength="300" /></label>
+              <label class="switch-row"><span>在成图中隐藏此对象</span><input type="checkbox" id="omitObject" /><i class="switch" aria-hidden="true"></i></label>
+              <button id="savePlaceNote" class="btn subtle small full" type="button">保存笔记与标签</button>
+            </div>
+            <div id="membershipFields" class="object-fields" hidden>
+              <label class="field"><span>行政归属</span><select id="placeDistrict" aria-label="地点行政归属"></select></label>
+              <button id="suggestDistrict" class="btn subtle small full" type="button">按地势建议边界</button>
+            </div>
+            <div id="districtFields" class="object-fields" hidden>
+              <label class="field"><span>行政区颜色</span><input id="districtColor" type="color" value="#a16253" /></label>
+              <button id="redrawDistrict" class="btn subtle small full" type="button">重画边界</button>
+            </div>
+            <div id="roadFields" class="object-fields" hidden>
+              <label class="field"><span>道路起点</span><select id="roadStart"></select></label>
+              <label class="field"><span>道路终点</span><select id="roadEnd"></select></label>
+              <label class="field"><span>跨水处理</span><select id="roadCrossing">
+                <option value="">待检查</option><option value="bridge">桥梁</option><option value="ferry">渡口</option>
+              </select></label>
+              <button id="snapRoad" class="btn subtle small full" type="button">将起终点贴合到地点</button>
+              <p id="roadCheck" class="hint-line"></p>
+            </div>
+            <div class="sel-controls" id="markerControls" hidden>
+              <select id="markerType">
+                <option value="landmark">地标</option>
+                <option value="ruin">遗迹</option>
+                <option value="cave">洞穴</option>
+                <option value="battle">战场</option>
+                <option value="port">港口</option>
+                <option value="shrine">神殿</option>
+                <option value="tower">高塔</option>
+                <option value="volcano">火山</option>
+                <option value="oasis">绿洲</option>
+                <option value="mine">矿洞</option>
+                <option value="waterfall">瀑布</option>
+              </select>
+              <select id="selMarkerSize" class="sel-size" aria-label="标注尺寸" title="标注尺寸">
+                <option value="0.75">75%</option>
+                <option value="1" selected>100%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="2">200%</option>
+              </select>
+            </div>
+            <div id="regionConvertWrap" hidden>
+              <select id="regionConvert">
+                <option value="">改变地貌…</option>
+                <option value="mountain">转为山脉</option>
+                <option value="hill">转为丘陵</option>
+                <option value="plateau">转为高原</option>
+                <option value="forest">转为森林</option>
+                <option value="desert">转为荒漠</option>
+                <option value="grass">转为草原</option>
+                <option value="swamp">转为沼泽</option>
+              </select>
+            </div>
+            <p class="sel-hint" id="regionLock" hidden>海洋区域不可更改地貌</p>
+            <div id="selParams" class="param-list"></div>
+          </div>
+          <div id="boundaryDraft" class="object-fields" hidden>
+            <p id="boundaryStatus" class="hint-line"></p>
+            <div class="inline">
+              <button id="finishBoundary" class="btn primary small grow" type="button" disabled>完成边界</button>
+              <button id="cancelBoundary" class="btn subtle small grow" type="button">取消</button>
+            </div>
+          </div>
+          <p id="terrainWarnings" class="hint-line" role="status" hidden></p>
+          <button id="findFloodedCityBtn" class="btn subtle small full" type="button" hidden>查看被淹城邦</button>
+          <button id="rerollCitiesBtn" class="btn subtle small full" type="button" data-tip="保持地形与城邦名称和级别，重新选择尚未锁定的城址。">重新随机城邦位置</button>
+          <button id="rebuildRiversBtn" class="btn subtle small full" type="button" data-tip="预览按高程和湿度得到的新河网，保留手绘河流，可用 Ctrl+Z 撤销重算。">按地形重算河流</button>
+          <button id="autoRoadsBtn" class="btn subtle small full" type="button" data-tip="按坡度、植被与水域成本寻路，用最小生成树连接所有城邦；可用 Ctrl+Z 撤销。">自动铺设道路</button>
+          <button id="variantBtn" class="btn subtle small full" type="button" data-tip="保留海岸线与地形起伏，重掷气候、河网与城邦位置；可用 Ctrl+Z 撤销。">同海岸线再生成</button>
+          <button id="clearMarks" class="btn subtle small full" type="button">清除所有标注</button>
+          <details class="shortcut-help">
+            <summary>快捷键与操作</summary>
+            <div class="shortcut-list">
+              <p><b>工具</b> V 选择 · R 区域笔 · C 陆地笔 · O 水域笔 · I 岛屿笔 · L 湖泊笔 · M 山脉笔 · H 丘陵笔 · U 高原笔 · B 平滑笔 · E 压平笔 · F 森林笔 · D 荒漠笔 · S 沼泽笔 · G 草原笔 · X 稠密笔 · Z 稀疏笔 · P 河流笔 · W 道路笔 · T 城邦 · N 标注</p>
+              <p><b>视图</b> 滚轮或双指缩放 · 「平移」工具或空格+拖动 · + / − 缩放 · 0 重置</p>
+              <p><b>键盘选择</b> 工作区可用左右方向键切换。画布获得焦点后，回车切换对象，方向键微调城邦或地标，按住 Shift 可加大步长。</p>
+              <p><b>编辑</b> Ctrl+Z 撤销 · Ctrl+Shift+Z 重做 · Delete 删除选中对象 · Esc 取消选择 · [ / ] 调整笔刷大小 · Ctrl+S 保存地图</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="group">
+          <details class="workbench-details" id="regionalMaps">
+            <summary>区域子图</summary>
+            <button id="chooseMapRegion" class="btn subtle small full" type="button">在地图上拖出选区</button>
+            <p class="hint-line" id="mapRegionStatus">选区采用 8:5 图幅比例。</p>
+            <div class="inline">
+              <button id="focusMapRegion" class="btn subtle small grow" type="button" disabled>查看选区</button>
+              <button id="clearMapRegion" class="btn subtle small grow" type="button" disabled>清除选区</button>
+            </div>
+            <button id="exportMapRegion" class="btn subtle small full" type="button" disabled>导出选区 PNG</button>
+            <button id="createChildMap" class="btn primary small full" type="button" disabled>创建可编辑子图</button>
+            <div id="parentFields" hidden>
+              <p id="parentInfo" class="hint-line"></p>
+              <div class="inline">
+                <button id="openParentMap" class="btn subtle small grow" type="button">返回母图位置</button>
+                <button id="previewParentSync" class="btn subtle small grow" type="button">预览同步</button>
+              </div>
+              <div id="syncProposal" class="object-fields" hidden>
+                <div id="syncChanges" class="object-list"></div>
+                <button id="commitParentSync" class="btn primary small full" type="button" disabled>同步已选改动</button>
+              </div>
+            </div>
+          </details>
+        </section>
+      </section>
+
+      <section class="panel-view" id="viewArchive" data-view="archive" role="tabpanel" aria-labelledby="tabArchive" hidden>
+        <section class="group">
+          <div class="group-title">图片导入</div>
+          <button id="importBtn" class="btn subtle small full" type="button">选择地图图片</button>
+          <input id="imageInput" type="file" accept="image/*" hidden />
+          <div id="importPreview" class="import-preview" hidden>
+            <canvas id="importPreviewImg" width="480" height="300" aria-label="原图预览，可点选颜色样本"></canvas>
+            <label class="field row">
+              <span>导入方式</span>
+              <select id="importMode">
+                <option value="reference">叠加参考图</option>
+                <option value="color">识别海陆颜色</option>
+                <option value="height">灰度高程</option>
+              </select>
+            </label>
+            <label class="field row" id="importFitRow" hidden>
+              <span>图幅适配</span>
+              <select id="importFit">
+                <option value="contain">完整适配</option>
+                <option value="cover">铺满并裁切</option>
+              </select>
+            </label>
+            <div id="importColorFields" hidden>
+              <label class="field row"><span>识别方法</span><select id="importBias">
+                <option value="auto">自动识别</option><option value="land">自动 · 偏陆地</option>
+                <option value="sea">自动 · 偏海洋</option><option value="samples">使用采样颜色</option>
+              </select></label>
+              <div id="importSamples" hidden>
+                <label class="field row"><span>取样类别</span><select id="sampleRole">
+                  <option value="water">水域</option><option value="land">陆地</option>
+                </select></label>
+                <div class="compact-fields">
+                  <label class="field"><span>水域颜色</span><input type="color" id="importWater" value="#537c9d" /></label>
+                  <label class="field"><span>陆地颜色</span><input type="color" id="importLand" value="#c6b679" /></label>
+                </div>
+                <p class="hint-line">点原图取样，也可直接更改颜色。</p>
+              </div>
+            </div>
+            <div id="importHeightFields" hidden>
+              <div class="compact-fields">
+                <label class="field"><span>灰度下限</span><input type="number" id="importMinimum" min="0" max="254" value="0" /></label>
+                <label class="field"><span>灰度上限</span><input type="number" id="importMaximum" min="1" max="255" value="255" /></label>
+              </div>
+              <label class="field slider"><span>灰度海平面 <em id="importSeaVal">52%</em></span>
+                <input type="range" id="importSea" min="1" max="99" value="52" />
+              </label>
+              <label class="switch-row"><span>反相灰度</span><input type="checkbox" id="importInvert" /><i class="switch" aria-hidden="true"></i></label>
+            </div>
+            <canvas id="importResult" width="480" height="300" aria-label="识别后的海陆预览" hidden></canvas>
+            <p id="importInfo" class="hint-line import-info" role="status"></p>
+            <div class="inline">
+              <button id="importConfirmBtn" class="btn primary small grow" type="button" disabled>添加参考图</button>
+              <button id="importCancelBtn" class="btn subtle small grow" type="button">取消</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="group">
+          <div class="group-title">地图存档</div>
+          <div class="inline">
+            <button id="saveMapBtn" class="btn subtle small grow" type="button" data-tip="完整保存地形、区域参数、城邦、河流与标注，下载为 .fantasymap.json，之后可载入继续设计。">保存地图</button>
+            <button id="loadMapBtn" class="btn subtle small grow" type="button" data-tip="载入 .fantasymap.json 存档文件，继续编辑。">载入地图</button>
+          </div>
+          <button id="copyProjectBtn" class="btn subtle small full" type="button">打开当前工程的副本</button>
+          <input id="mapFileInput" type="file" accept=".json,application/json" hidden />
+          <div class="inline library-save">
+            <input id="libraryName" type="text" maxlength="26" spellcheck="false" autocomplete="off" placeholder="存档名称（可选）" />
+            <button id="saveLibraryBtn" class="btn subtle small" type="button" data-tip="保存在当前浏览器，可保存多份并随时载入；长期分享请导出存档文件。">存入浏览器</button>
+          </div>
+          <button id="openGalleryBtn" class="btn subtle small full" type="button">打开项目画廊</button>
+          <div id="libraryList" class="library-list"></div>
+        </section>
+
+        <section class="group">
+          <div class="group-title">自动草稿</div>
+          <p class="hint-line draft-line" id="draftHint" role="status">改动会按地图保存到当前浏览器。</p>
+          <label class="field">
+            <span>选择要恢复或清除的草稿</span>
+            <select id="draftSelect" disabled><option value="">正在读取草稿…</option></select>
+          </label>
+          <div class="inline">
+            <button id="restoreDraftBtn" class="btn subtle small grow" type="button" disabled>恢复草稿</button>
+            <button id="clearDraftBtn" class="btn subtle small grow" type="button" disabled>清除草稿</button>
+          </div>
+        </section>
+
+        <section class="group last">
+          <div class="group-title">导出成图</div>
+          <label class="field row">
+            <span>输出预设</span>
+            <select id="exportPreset">
+              <option value="view">当前显示</option>
+              <option value="publication">出版地图</option>
+              <option value="travel">旅图</option>
+              <option value="political">政区图</option>
+              <option value="elevation">高程图</option>
+              <option value="moisture">湿度图</option>
+            </select>
+          </label>
+          <label class="field row">
+            <span>纸张版式</span>
+            <select id="exportPaper">
+              <option value="free" selected>自由画幅</option>
+              <option value="a4">A4</option>
+              <option value="a3">A3</option>
+            </select>
+          </label>
+          <div class="compact-fields">
+            <label class="field"><span>方向</span><select id="exportOrientation">
+              <option value="landscape" selected>横向</option>
+              <option value="portrait">纵向</option>
+            </select></label>
+            <label class="field"><span>精度</span><select id="exportDpi">
+              <option value="300" selected>300 DPI</option>
+              <option value="150">150 DPI</option>
+            </select></label>
+          </div>
+          <label class="field row">
+            <span>页边距</span>
+            <select id="exportMargin">
+              <option value="0" selected>无</option>
+              <option value="12">12 mm</option>
+              <option value="20">20 mm</option>
+            </select>
+          </label>
+          <label class="field row">
+            <span>导出尺寸</span>
+            <select id="exportScale">
+              <option value="1">标准 1600 × 1000</option>
+              <option value="2">高清 3200 × 2000</option>
+            </select>
+          </label>
+          <div class="compact-fields">
+            <label class="field"><span>边框</span><select id="exportFrame">
+              <option value="double" selected>双线</option>
+              <option value="ornate">卷草角饰</option>
+              <option value="none">无边框</option>
+            </select></label>
+            <label class="field"><span>标题版式</span><select id="exportTitleStyle">
+              <option value="center" selected>居中</option>
+              <option value="left">左对齐</option>
+              <option value="cartouche">饰框</option>
+            </select></label>
+          </div>
+          <label class="switch-row">
+            <span>包含标题</span>
+            <input type="checkbox" id="exportTitle" checked />
+            <i class="switch" aria-hidden="true"></i>
+          </label>
+          <details class="workbench-details"><summary>输出图层</summary><div id="exportLayers" class="export-layers"></div></details>
+          <div class="export-preview-wrap">
+            <canvas id="exportPreview" width="480" height="320" aria-label="导出纸张与图幅版式预览"></canvas>
+          </div>
+          <p class="hint-line" id="exportPreviewNote">自由画幅 · 版式预览</p>
+          <p class="hint-line export-dims" id="exportDimensions">1600 × 1148 像素</p>
+          <button id="exportBtn" class="btn subtle small full" type="button">导出 PNG</button>
+          <div class="export-actions">
+            <button id="exportSvgBtn" class="btn subtle small" type="button">导出 SVG</button>
+            <button id="exportGeoJsonBtn" class="btn subtle small" type="button">导出 GeoJSON</button>
+          </div>
+          <button id="exportAiPackBtn" class="btn subtle small full" type="button">导出 AI 渲染包 (.zip)</button>
+          <button id="openStudioBtn" class="btn subtle small full" type="button">打开导出工作区</button>
+          <p class="hint-line">SVG 保留可编辑文字，GeoJSON 供 QGIS 与 Illustrator 使用</p>
+          <p class="hint-line">AI 渲染包含几何摘要、地貌分析、18 条提示词与无标注结构图</p>
+        </section>
+      </section>
+    </div>
+
+    <div class="panel-foot" id="panelFoot">
+      <label class="regen-mode" for="regenMode">应用参数时
+        <select id="regenMode">
+          <option value="copy">生成工程副本</option>
+          <option value="replace">替换当前工程并保留恢复点</option>
+        </select>
+      </label>
+      <button id="generateBtn" class="btn primary" type="button">应用参数重绘</button>
+      <button id="randomBtn" class="btn subtle" type="button">随机新世界</button>
+      <p class="foot-note" id="genHint">种子不变时，应用参数会保留同一片大陆的地形骨架</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="canvas-toolbar" aria-label="画布操作">
+      <strong id="canvasTitle" class="canvas-title">地图</strong>
+      <div class="canvas-actions" role="group" aria-label="编辑与视图">
+        <button id="quickSelect" class="canvas-btn" type="button" aria-pressed="true" title="选择（V）">选择</button>
+        <button id="quickPan" class="canvas-btn" type="button" aria-pressed="false" title="平移">平移</button>
+        <button id="undoBtn" class="canvas-btn" type="button" title="撤销（Ctrl+Z）" disabled>撤销</button>
+        <button id="redoBtn" class="canvas-btn" type="button" title="重做（Ctrl+Shift+Z）" disabled>重做</button>
+      </div>
+      <div class="zoom-controls" role="group" aria-label="地图缩放">
+        <button id="zoomOutBtn" class="icon-btn" type="button" title="缩小（-）" aria-label="缩小">−</button>
+        <button id="zoomResetBtn" class="zoom-level" type="button" title="重置到 100%（0）">100%</button>
+        <button id="zoomInBtn" class="icon-btn" type="button" title="放大（+）" aria-label="放大">＋</button>
+      </div>
+      <button id="panelToggle" class="canvas-btn panel-toggle" type="button" aria-expanded="true" aria-controls="workbenchPanel">收起面板</button>
+    </div>
+    <div class="canvas-frame" id="canvasFrame">
+      <div class="canvas-shell" id="canvasShell">
+        <div class="canvas-zoom" id="canvasZoom">
+          <canvas id="map" width="1600" height="1000" tabindex="0" aria-label="奇幻世界地图，支持滚轮和双指缩放。按回车切换对象，方向键移动选中的城邦或地标。"></canvas>
+          <canvas id="overlay" width="1600" height="1000" aria-hidden="true"></canvas>
+        </div>
+        <div class="brush-dock" id="brushDock" hidden aria-label="笔刷快捷设置">
+          <div class="brush-dock-title">笔刷</div>
+          <label><span>大小</span><input id="dockBrush" type="range" min="12" max="72" value="34" /><em id="dockBrushVal">34</em></label>
+          <label><span>强度</span><input id="dockBrushStrength" type="range" min="20" max="200" value="100" /><em id="dockBrushStrengthVal">100%</em></label>
+          <label><span>硬度</span><input id="dockBrushHardness" type="range" min="0" max="100" value="50" /><em id="dockBrushHardnessVal">50%</em></label>
+        </div>
+        <div class="profile-panel" id="profilePanel" hidden aria-label="地形剖面">
+          <div class="profile-head">
+            <strong>地形剖面</strong>
+            <span id="profileStats">拖动地图上的剖面线</span>
+            <button id="profileClose" class="icon-btn tiny" type="button" aria-label="关闭剖面">×</button>
+          </div>
+          <canvas id="profileChart" width="720" height="240" aria-label="高程剖面图"></canvas>
+          <div class="profile-foot">
+            <span id="profileRange">沿拖拽方向采样高程</span>
+            <button id="profileExport" class="btn subtle small" type="button">导出 PNG</button>
+          </div>
+        </div>
+        <div class="loading" id="loading" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>正在绘制大陆…</span>
+        </div>
+        <div class="annot-hint" id="annotHint" hidden></div>
+      </div>
+    </div>
+    <div class="map-hud">
+      <span id="canvasTool" class="canvas-tool">选择</span>
+      <span class="inspect" id="inspect">移动指针查看位置</span>
+      <span id="saveStatus" class="save-status" role="status">可编辑</span>
+    </div>
+    <span class="visually-hidden" id="actionStatus" role="status"></span>
+  </main>
+
+  <aside class="inspector" id="inspector" hidden aria-label="对象检查器">
+    <header class="inspector-head">
+      <div>
+        <span class="inspector-kicker">INSPECTOR</span>
+        <strong id="inspectorTitle">对象检查器</strong>
+      </div>
+      <button id="inspectorClose" class="icon-btn tiny" type="button" aria-label="关闭检查器">×</button>
+    </header>
+    <div class="inspector-body" id="inspectorBody"></div>
+  </aside>
+</div>
+
+<div class="onboard" id="onboard" hidden>
+  <div class="onboard-card" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
+    <button id="onboardClose" class="icon-btn tiny onboard-close" type="button" aria-label="关闭引导">×</button>
+    <div class="onboard-glyph" aria-hidden="true">✦</div>
+    <h2 id="onboardTitle">欢迎来到制图师工坊</h2>
+    <p class="onboard-sub">三步绘制属于你的奇幻世界</p>
+    <ol class="onboard-steps">
+      <li><b>生成</b><span>调整大陆形态、地理参数与地貌比例，点击「应用参数重绘」。</span></li>
+      <li><b>编辑</b><span>用区域笔、山脉笔、河流笔与道路笔修整地图；选中对象可改名称与特征。</span></li>
+      <li><b>保存</b><span>自动草稿保存在浏览器；到「存档」可保存地图文件或导出 PNG。</span></li>
+    </ol>
+    <div class="inline">
+      <button id="onboardStart" class="btn primary small grow" type="button">开始创作</button>
+      <button id="onboardSkip" class="btn subtle small grow" type="button">不再显示</button>
+    </div>
+  </div>
+</div>
+
+<div class="command-palette" id="commandPalette" hidden>
+  <div class="cp-scrim" id="cpScrim"></div>
+  <div class="cp-panel" role="dialog" aria-modal="true" aria-labelledby="cpLabel">
+    <label class="visually-hidden" id="cpLabel" for="cpInput">命令面板</label>
+    <input id="cpInput" class="cp-input" type="text" autocomplete="off" spellcheck="false"
+      placeholder="输入命令：工具、主题、图层预设、导出…" />
+    <div class="cp-list" id="cpList" role="listbox" aria-label="命令列表"></div>
+    <p class="cp-foot" id="cpFoot">↑↓ 选择 · Enter 执行 · Esc 关闭</p>
+  </div>
+</div>
+
+<div class="studio" id="exportStudio" hidden>
+  <div class="studio-head">
+    <b>导出工作区</b>
+    <span class="studio-hint" id="studioHint">纸张、出血与分辨率一屏调整；预览与实际导出共用同一套度量。</span>
+    <button class="btn subtle small" id="studioClose" type="button">关闭</button>
+  </div>
+  <div class="studio-body">
+    <aside class="studio-side">
+      <div class="group-title">纸张</div>
+      <label class="field row"><span>版式</span>
+        <select id="studioPaper">
+          <option value="free">自由画幅</option>
+          <option value="a4" selected>A4</option>
+          <option value="a3">A3</option>
+        </select>
+      </label>
+      <label class="field row"><span>方向</span>
+        <select id="studioOrientation">
+          <option value="landscape" selected>横向</option>
+          <option value="portrait">纵向</option>
+        </select>
+      </label>
+      <label class="field row"><span>精度</span>
+        <select id="studioDpi">
+          <option value="150">150 DPI</option>
+          <option value="300" selected>300 DPI</option>
+        </select>
+      </label>
+      <label class="field row"><span>页边距</span>
+        <select id="studioMargin">
+          <option value="0">无</option>
+          <option value="12">12 mm</option>
+          <option value="20">20 mm</option>
+        </select>
+      </label>
+      <label class="field row" id="studioScaleRow"><span>放大</span>
+        <select id="studioScale">
+          <option value="1">标准 1×</option>
+          <option value="2">高清 2×</option>
+        </select>
+      </label>
+      <div class="group-title">版式</div>
+      <label class="field row"><span>边框</span>
+        <select id="studioFrame">
+          <option value="double">双线</option>
+          <option value="ornate">卷草角饰</option>
+          <option value="none">无边框</option>
+        </select>
+      </label>
+      <label class="field row"><span>标题</span>
+        <select id="studioTitleStyle">
+          <option value="center">居中</option>
+          <option value="left">左对齐</option>
+          <option value="cartouche">饰框</option>
+        </select>
+      </label>
+      <label class="switch-row"><span>包含标题</span>
+        <input type="checkbox" id="studioTitle" checked /><i class="switch" aria-hidden="true"></i>
+      </label>
+    </aside>
+    <main class="studio-stage">
+      <canvas id="studioPreview" width="880" height="620" aria-label="导出页面预览"></canvas>
+    </main>
+    <aside class="studio-meta">
+      <div class="group-title">页面信息</div>
+      <dl class="studio-facts" id="studioFacts"></dl>
+      <p class="hint-line" id="studioNote"></p>
+      <div class="group-title">导出</div>
+      <button id="studioPng" class="btn subtle small full" type="button">PNG 位图</button>
+      <button id="studioSvg" class="btn subtle small full" type="button">SVG 矢量文字</button>
+      <button id="studioGeo" class="btn subtle small full" type="button">GeoJSON 数据</button>
+      <button id="studioPack" class="btn subtle small full" type="button">AI 渲染包</button>
+    </aside>
+  </div>
+</div>
+
+<div class="gallery" id="gallery" hidden>
+  <div class="gallery-head">
+    <b>项目画廊</b>
+    <input id="gallerySearch" type="text" placeholder="搜索名称…" autocomplete="off" spellcheck="false" />
+    <span class="gallery-count" id="galleryFoot"></span>
+    <button class="btn subtle small" id="galleryClose" type="button">关闭</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+  <p class="gallery-note">项目保存在本机浏览器（IndexedDB），不上传；长期分享请用「保存地图」导出文件。</p>
+</div>
+
+<div class="ctx-menu" id="ctxMenu" hidden role="menu" aria-label="地图操作">
+  <div class="ctx-title" id="ctxTitle">地图操作</div>
+  <div class="ctx-list" id="ctxItems"></div>
+</div>
+
+<div class="sheet" id="shortcutSheet" hidden>
+  <div class="sheet-scrim" id="shortcutScrim"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="shortcutTitle">
+    <div class="sheet-head">
+      <b id="shortcutTitle">快捷键与操作</b>
+      <button class="icon-btn" id="shortcutClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="shortcut-grid">
+      <section><h4>工具</h4>
+        <p><kbd>V</kbd>选择 · <kbd>R</kbd>区域 · <kbd>C</kbd>陆地 · <kbd>O</kbd>水域 · <kbd>I</kbd>岛屿 · <kbd>L</kbd>湖泊</p>
+        <p><kbd>M</kbd>山脉 · <kbd>H</kbd>丘陵 · <kbd>U</kbd>高原 · <kbd>F</kbd>森林 · <kbd>D</kbd>荒漠 · <kbd>S</kbd>沼泽</p>
+        <p><kbd>G</kbd>草原 · <kbd>B</kbd>平滑 · <kbd>E</kbd>压平 · <kbd>X</kbd>稠密 · <kbd>Z</kbd>稀疏</p>
+        <p><kbd>P</kbd>河流 · <kbd>W</kbd>道路 · <kbd>T</kbd>城邦 · <kbd>N</kbd>标注</p>
+      </section>
+      <section><h4>视图</h4>
+        <p><kbd>滚轮</kbd>缩放 · <kbd>空格</kbd>+拖动 平移 · <kbd>+</kbd>/ <kbd>−</kbd>缩放 · <kbd>0</kbd>重置</p>
+        <p><kbd>方向键</kbd>微调选中对象，<kbd>Shift</kbd>加大步长</p>
+        <p><kbd>Esc</kbd>取消选择或关闭浮层</p>
+      </section>
+      <section><h4>编辑</h4>
+        <p><kbd>Ctrl</kbd>+<kbd>Z</kbd>撤销 · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>重做</p>
+        <p><kbd>Delete</kbd>删除选中 · <kbd>[</kbd>/ <kbd>]</kbd>笔刷大小</p>
+        <p><kbd>Ctrl</kbd>+<kbd>S</kbd>保存地图文件 · <kbd>Ctrl</kbd>+<kbd>K</kbd>命令面板</p>
+        <p><kbd>右键</kbd>对象菜单 · <kbd>?</kbd>打开本页</p>
+      </section>
+      <section><h4>导出</h4>
+        <p><kbd>存档 → 导出成图</kbd>：PNG / SVG / GeoJSON / AI 渲染包</p>
+        <p><kbd>导出工作区</kbd>：纸张、出血、版式与分辨率一屏调整</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="hover-tip" id="hoverTip" role="tooltip" aria-hidden="true"></div>
+
+<script src="markers.js"></script>
+<script src="project-drafts.js"></script>
+<script src="world-terrain.js"></script>
+<script src="world-hydrology.js"></script>
+<script src="world-model.js"></script>
+<script src="map-workbench.js"></script>
+<script src="map-vector-export.js"></script>
+<script src="map-diagnostics.js"></script>
+<script src="map-ai-pack.js"></script>
+<script src="map-routing.js"></script>
+<script src="name-styles.js"></script>
+<script src="world-building.js"></script>
+<script src="map-import.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制图师工坊发布验收</title>
+<style>
+  body { margin: 1rem; font: 15px system-ui, sans-serif; color: #231e19; background: #f5efe5; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  iframe { display: block; max-width: none; border: 0; }
+</style>
+<h1>制图师工坊发布验收</h1>
+<p>请在单独的测试站点中打开。本页创建测试地图，在当前站点保存测试草稿。</p>
+<button id="run" type="button">运行浏览器验收</button>
+<pre id="result" role="status" data-state="ready"></pre>
+<iframe id="testMap" title="测试地图" height="900" width="1440"></iframe>
+<script src="browser-smoke.js" defer></script>
+</html>
